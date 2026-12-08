@@ -490,7 +490,8 @@ for(const n in LV){
   const sp=[];if(suf.startsWith('f')||suf==='sm')sp.push('F');if(suf.startsWith('fm'))sp.push('M');if(suf==='fmp')sp.push('P');
   C[n]={id:n,k:'castell',nom:n,fam,w0,pis,suf,lv:l,gr:GRUP(l),pin:PINYA(l),sp,ty,basic:BASICS.includes(n),branch:/a|s/.test(suf)};
 }
-{const cs=Object.values(C),ok=new Set(BASICS);let ch=true;const ce=(f,t)=>f.fam===t.fam&&f.ty.includes('Pilar')===t.ty.includes('Pilar')&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&(f.pis===t.pis-1||(f.pis===t.pis&&t.branch));
+const KEEPB=(f,t)=>(!/a/.test(f.suf)||/a/.test(t.suf))&&(!/^s[fm]/.test(f.suf)||/^s[fm]/.test(t.suf));
+{const cs=Object.values(C),ok=new Set(BASICS);let ch=true;const ce=(f,t)=>f.fam===t.fam&&f.ty.includes('Pilar')===t.ty.includes('Pilar')&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&KEEPB(f,t);
  while(ch){ch=false;for(const t of cs)if(!ok.has(t.id)&&cs.some(f=>ok.has(f.id)&&ce(f,t))){ok.add(t.id);ch=true}}
  for(const c of cs)c.ret=!ok.has(c.id)}
 const X=(id,k,nom,tx,o={})=>C[id]=Object.assign({id,k,nom,tx},o);
@@ -1080,7 +1081,7 @@ function newDeck(){if(S.decks.length>=6)return toast('Pots tenir fins a 6 barall
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;S.dk=+b.dataset.dk;S.deck=S.decks[S.dk].d;cleanDeck();save();b.parentNode.querySelectorAll('[data-dk]').forEach(x=>x.classList.toggle('on',x===b));if(!$('#vMazo').classList.contains('hide'))renderDeck()});
 
 /* ---------- MOTOR DE JOC ---------- */
-const PIL=c=>c.ty.includes('Pilar');function canEvo(f,t){return f.k==='castell'&&t.k==='castell'&&f.fam===t.fam&&PIL(f)===PIL(t)&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&(f.pis===t.pis-1||(f.pis===t.pis&&t.branch))}
+const PIL=c=>c.ty.includes('Pilar');function canEvo(f,t){return f.k==='castell'&&t.k==='castell'&&f.fam===t.fam&&PIL(f)===PIL(t)&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&KEEPB(f,t)}
 let G=null,UID=1;
 /* atzar de la partida: normal, o amb llavor per al repte diari (tothom juga la mateixa) */
 let RND=Math.random;const seeded=s0=>{let a=s0>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},gpick=a=>a[Math.floor(RND()*a.length)];
