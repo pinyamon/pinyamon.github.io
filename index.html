@@ -473,11 +473,15 @@ const COLLES=[
  {id:'moixi',dif:2,nom:'Moixiganguers d\'Igualada',color:'#7f5fb0',tret:'Ambiciosos',hab:'Com més avança l\'actuació, millor: a partir del 4t intent, tot necessita 1 pinya menys. Cada castell descarregat (no pilars) suma +10.'},
  {id:'spsp',dif:2,nom:'Xiquets de Sant Pere i Sant Pau',color:'#5fb5a3',tret:'Precisió',hab:'Els pilars necessiten 1 pinya menys i sumen +15. Les posicions tenen doble efecte.'},
  {id:'saballuts',dif:2,nom:'Castellers de Sabadell',color:'#5aa84a',tret:'Imprevisibles',hab:'Quan posen un castell a plaça tiren una moneda: cara, necessita 1 pinya menys; creu, en necessita 1 més però roben 2 cartes. Cada castell descarregat (no pilars) suma +20.'},
- {id:'marrecs',dif:1,nom:'Marrecs de Salt',color:'#7cc3ea',tret:'Viatgers',hab:'Estan avesats a actuar a qualsevol plaça: el rival no els pot posar nervis.'}
+ {id:'marrecs',dif:1,nom:'Marrecs de Salt',color:'#7cc3ea',tret:'Viatgers',hab:'Estan avesats a actuar a qualsevol plaça: el rival no els pot posar nervis. Cada castell descarregat (no pilars) suma +5.'}
 ];
 const LV={'2de6':1,'Pde5':1,'9de6':2,'4de7':2,'3de7':2,'4de7a':3,'3de7a':3,'7de7':4,'5de7':4,'7de7a':4,'5de7a':4,'9de7':5,'3de7s':5,'2de7':6,'4de8':6,'Pde6':7,'3de8':7,'7de8':8,'2de8f':8,'Pde7f':8,'5de8':9,'4de8a':9,'3de8a':9,'7de8a':9,'5de8a':9,'4de9f':10,'3de9f':10,'9de8':11,'2de9fm':12,'3de8s':12,'Pde8fm':12,'7de9f':13,'5de9f':13,'4de9fa':13,'3de9fa':13,'4de9sf':14,'2de8sf':14,'3de10fm':14,'4de10fm':15,'9de9f':15,'2de9sm':16,'Pde9fmp':16,'3de9sf':16,'Pde7sf':16,'2de10fmp':17,'4de10sm':17,'3de10sm':17};
 /* base de cada família (decisió de l'Arnau, 8-12-2026): la gamma de 8. Els castells que queden per sota són només de col·lecció */
-const BASICS=['3de8','4de8','5de7','2de7','Pde6','7de8','9de7','3de8a','4de8a','3de7s'];
+/* taula de l'Arnau (8-12-2026): pinyes de cada castell, bàsics i de quin castell es puja a quin */
+const BASICS=['3de8','4de8','2de7','5de8','5de8a','7de8','7de8a','9de8','Pde6','3de7s'];
+const PIN={'4de7':1,'4de7a':1,'4de8':1,'4de8a':2,'4de9f':2,'4de9fa':3,'4de9sf':4,'4de10fm':4,'4de10sm':5,'3de7':1,'3de7a':1,'3de8':1,'3de8a':2,'3de9f':2,'3de9fa':3,'3de9sf':4,'3de10fm':4,'3de10sm':5,'2de6':1,'2de7':1,'2de8f':2,'2de8sf':4,'2de9fm':3,'2de9sm':5,'2de10fmp':5,'5de7':1,'5de7a':1,'5de8':2,'5de8a':2,'5de9f':4,'7de7':1,'7de7a':1,'7de8':2,'7de8a':2,'7de9f':4,'9de6':1,'9de7':2,'9de8':3,'9de9f':5,'Pde5':1,'Pde6':1,'Pde7f':2,'Pde7sf':5,'Pde8fm':4,'Pde9fmp':5,'3de7s':1,'3de8s':4};
+const EVO={'4de8a':'4de8','4de9f':'4de8','4de9fa':'4de8a 4de9f','4de9sf':'4de8 4de9f','4de10fm':'4de9f','4de10sm':'4de9sf 4de10fm','3de8a':'3de8','3de9f':'3de8','3de9fa':'3de8a 3de9f','3de9sf':'3de8 3de9f','3de10fm':'3de9f','3de10sm':'3de10fm 3de9sf','2de8f':'2de7','2de8sf':'2de7','2de9fm':'2de8f','2de9sm':'2de9fm 2de8sf','2de10fmp':'2de9fm','5de9f':'5de8 5de8a','7de9f':'7de8 7de8a','9de9f':'9de8','Pde7f':'Pde6','Pde7sf':'Pde6 Pde7f','Pde8fm':'Pde7f','Pde9fmp':'Pde8fm','3de8s':'3de7s'};
+const EVOK=(f,t)=>!!EVO[t]&&EVO[t].split(' ').includes(f);
 const FAMN={'3':'Del 3','4':'Del 4','2':'Del 2','P':'Pilars i per sota','5':'Del 5','7':'Del 7','9':'Del 9'};
 const GRUP=l=>l<=2?1:l<=4?2:l<=7?3:l<=9?4:l===10?5:l<=13?6:7;
 const PINYA=l=>[0,1,1,2,2,3,4,5][GRUP(l)];
@@ -488,13 +492,13 @@ for(const n in LV){
   if(suf==='a')ty.push('Amb pilar');if(suf==='f')ty.push('Folrat');if(suf==='fa')ty.push('Folrat','Amb pilar');
   if(suf.startsWith('fm'))ty.push('Amb manilles');if(suf==='sf'||suf==='sm')ty.push('Net');if(!ty.length)ty.push('Base');
   const sp=[];if(suf.startsWith('f')||suf==='sm')sp.push('F');if(suf.startsWith('fm'))sp.push('M');if(suf==='fmp')sp.push('P');
-  C[n]={id:n,k:'castell',nom:n,fam,w0,pis,suf,lv:l,gr:GRUP(l),pin:PINYA(l),sp,ty,basic:BASICS.includes(n),branch:/a|s/.test(suf)};
+  C[n]={id:n,k:'castell',nom:n,fam,w0,pis,suf,lv:l,gr:GRUP(l),pin:PIN[n]||PINYA(l),sp,ty,basic:BASICS.includes(n),branch:/a|s/.test(suf)};
 }
 /* decisió 8-12-2026: sense cartes de Folre/Manilles/Puntals; el castell només demana pinyes (sp0 recorda què portava) */
 const NOSP=(window.__rules||{}).nosp!==false;
 for(const c of Object.values(C)){c.sp0=c.sp;if(NOSP){c.pin+=Math.round(c.sp.length*((window.__rules||{}).nospx||0));c.sp=[]}}
 const KEEPB=(f,t)=>(!/a/.test(f.suf)||/a/.test(t.suf))&&(!/^s[fm]/.test(f.suf)||/^s[fm]/.test(t.suf));
-{const cs=Object.values(C),ok=new Set(BASICS);let ch=true;const ce=(f,t)=>f.fam===t.fam&&f.ty.includes('Pilar')===t.ty.includes('Pilar')&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&KEEPB(f,t);
+{const cs=Object.values(C),ok=new Set(BASICS);let ch=true;const ce=(f,t)=>EVOK(f.id,t.id);
  while(ch){ch=false;for(const t of cs)if(!ok.has(t.id)&&cs.some(f=>ok.has(f.id)&&ce(f,t))){ok.add(t.id);ch=true}}
  for(const c of cs)c.ret=!ok.has(c.id)}
 const X=(id,k,nom,tx,o={})=>C[id]=Object.assign({id,k,nom,tx},o);
@@ -635,14 +639,14 @@ const cromosOf=id=>Object.keys(CROMOS).filter(k=>CROMOS[k].includes(id));
 const NCROMOS=Object.values(CROMOS).reduce((a,l)=>a+l.length,0);
 const HIST=Object.values(C).filter(c=>c.hist).map(c=>c.id);
 if(NOSP)for(const k of ['folre','manilles','puntals','folrepr'])delete C[k];
-const STARTER0={'3de8':3,'3de9f':2,'4de8':3,'4de9f':1,'2de7':2,'2de8f':1,'Pde6':2,'5de7':1,'pinya':12,'folre':5,'baixos':1,'segons':1,'enxaneta':1,'assaig':1,'crida':1,'aigua':1,'toc':1,'vent':1};
+const STARTER0={'3de8':3,'3de9f':2,'4de8':3,'4de9f':1,'2de7':2,'2de8f':1,'Pde6':2,'5de8':1,'pinya':12,'folre':5,'baixos':1,'segons':1,'enxaneta':1,'assaig':1,'crida':1,'aigua':1,'toc':1,'vent':1};
 const STARTER={...STARTER0};if(NOSP){STARTER.pinya+=STARTER.folre;delete STARTER.folre}
 const RN={C:'Comuna',R:'Rara',D:'Daurada',H:'Històrica',G:'Gamma extra'};
 const RULES=Object.assign({keep:false,maxt:18,rond:3,dr:2,stay:true},window.__rules||{});let MAXT=RULES.maxt;
 /* rondes: cada colla té ROND torns per preparar-se i només pot tirar el castell a l'últim torn de la ronda */
 const GRAC=RULES.gr||1;
 /* plus fix per castell descarregat (equilibri) */
-const FLAT=Object.assign({saballuts:[20,'imprevisibles'],sants:[10,'metodologia'],minyons:[10,'festa'],gracia:[10,'germanor'],joves:[10,'revulsiu'],moixi:[10,'ambiciosos'],jovetgn:[5,'pinya gran']},RULES.fl||{});
+const FLAT=Object.assign({saballuts:[20,'imprevisibles'],sants:[10,'metodologia'],minyons:[10,'festa'],gracia:[10,'germanor'],joves:[10,'revulsiu'],moixi:[10,'ambiciosos'],jovetgn:[5,'pinya gran'],marrecs:[5,'viatgers']},RULES.fl||{});
 const ROND=RULES.rond||0,win=p=>!ROND||(p.turns%ROND===0&&p.tr!==p.turns),rondN=p=>ROND?Math.ceil(Math.max(1,Math.min(p.turns,MAXT))/ROND):0,rondT=p=>ROND?(Math.max(1,Math.min(p.turns,MAXT))-1)%ROND+1:0;
 
 /* ---------- ESTAT DESAT ---------- */
@@ -654,7 +658,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
   if(S.day!==today()){if(S.day)S.sob+=2;S.day=today()}if(!S.g14){S.g14=1;S.sob+=5}
   for(const k of S.decks)for(const i of Object.keys(k.d))if(!C[i]){k.d.pinya=(k.d.pinya||0)+k.d[i];delete k.d[i]}
   /* base nova: els castells retirats de les baralles es canvien pel bàsic de la seva família */
-  if(!S.g38){S.g38=1;const d=S.deck;for(const id of Object.keys(d)){const c=C[id];if(!c){delete d[id];continue}if(c.k!=='castell'||!c.ret)continue;let n=d[id];delete d[id];const b=BASICS.map(x=>C[x]).find(x=>x.fam===c.fam&&!x.branch)||C['3de8'];const put=Math.min(n,Math.max(0,4-(d[b.id]||0)));if(put)d[b.id]=(d[b.id]||0)+put;if(n-put)d.pinya=(d.pinya||0)+n-put}S.g31=1}
+  if(!S.g57){S.g57=1;S.g38=1;for(const dk of S.decks){const d=dk.d;for(const id of Object.keys(d)){const c=C[id];if(!c){delete d[id];continue}if(c.k!=='castell'||!c.ret)continue;let n=d[id];delete d[id];const b=BASICS.map(x=>C[x]).find(x=>x.fam===c.fam&&!x.branch)||C['3de8'];const put=Math.min(n,Math.max(0,4-(d[b.id]||0)));if(put)d[b.id]=(d[b.id]||0)+put;if(n-put)d.pinya=(d.pinya||0)+n-put}}S.g31=1}
   S.g31=1;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const colla=id=>COLLES.find(c=>c.id===id);
@@ -1088,7 +1092,7 @@ function newDeck(){if(S.decks.length>=6)return toast('Pots tenir fins a 6 barall
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;S.dk=+b.dataset.dk;S.deck=S.decks[S.dk].d;cleanDeck();save();b.parentNode.querySelectorAll('[data-dk]').forEach(x=>x.classList.toggle('on',x===b));if(!$('#vMazo').classList.contains('hide'))renderDeck()});
 
 /* ---------- MOTOR DE JOC ---------- */
-const PIL=c=>c.ty.includes('Pilar');function canEvo(f,t){return f.k==='castell'&&t.k==='castell'&&f.fam===t.fam&&PIL(f)===PIL(t)&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&KEEPB(f,t)}
+const PIL=c=>c.ty.includes('Pilar');function canEvo(f,t){return f.k==='castell'&&t.k==='castell'&&EVOK(f.id,t.id)}
 let G=null,UID=1;
 /* atzar de la partida: normal, o amb llavor per al repte diari (tothom juga la mateixa) */
 let RND=Math.random;const seeded=s0=>{let a=s0>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},gpick=a=>a[Math.floor(RND()*a.length)];
