@@ -58,6 +58,17 @@ button.hbtn{border:0;background:none;padding:0;min-width:44px;min-height:44px;di
 .gt{flex:none;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--panel);border-radius:99px;padding:3px 8px;font-size:12px}
 .fets{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:150px}.fets span{font-size:11px;font-weight:700;background:rgba(0,0,0,.45);color:#fff;border-radius:8px;padding:2px 6px;white-space:nowrap}
 .fets span b{color:#ffd76a}.fets .carr b{color:#ffb37a}.fets .llenya,.fets .desmuntat,.fets .rpt{opacity:.55}.fets .rpt{text-decoration:line-through}.fets .llenya b,.fets .desmuntat b{color:#ff8a80}
+.hint{background:#ffd54a;color:#2b2430!important;border-radius:14px;padding:8px 8px 8px 12px!important;font-size:14px!important;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hint .hi{font-size:20px;flex:none;animation:hpt 1s ease-in-out infinite}.hint button{background:transparent;color:#2b2430;border-color:rgba(43,36,48,.5)}
+@keyframes hpt{50%{transform:translateX(4px)}}
+.glow{outline:4px solid #ffd54a!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,213,74,.35),0 0 22px 6px rgba(255,213,74,.55)!important;animation:gl2 1s ease-in-out infinite!important;position:relative;z-index:2}
+@keyframes gl2{50%{transform:translateY(-5px);box-shadow:0 0 0 9px rgba(255,213,74,.2),0 0 30px 10px rgba(255,213,74,.7)}}
+.zl{flex:none;text-align:center;line-height:1;margin:-2px 0}.zl span{font-size:10.5px;font-weight:700;letter-spacing:.3px;color:var(--mut);text-transform:uppercase}
+.me-info .lb{font-size:10.5px;font-weight:700;color:var(--ink);opacity:.75;text-transform:uppercase;letter-spacing:.3px;margin-bottom:-3px}
+.qs{padding-left:22px;margin:8px 0;display:grid;gap:10px;font-size:16px;line-height:1.35}.qs li::marker{font-family:"Russo One",sans-serif;color:var(--c)}
+@media(prefers-reduced-motion:reduce){.glow,.hint .hi{animation:none!important}}
+body.ingame .toast{top:150px}
+#joc .hand{padding-top:12px}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 .wrap{max-width:620px;margin:0 auto;padding:28px 22px 60px}
@@ -393,7 +404,7 @@ body.ingame .top h1{font-size:30px}body.ingame .top small{display:none}body.inga
 <main>
 <section id="vColla" class="wrap hide">
   <h2>Amb quina colla surts a plaça?</h2>
-  <p class="mut">Cada colla té la seva camisa i una manera pròpia de fer castells. Toca una colla per veure què la fa especial. Les estrelles diuen com n'és de difícil treure-li tot el suc: si comences, tria'n una d'una estrella. Amb la que triïs reps una baralla de 40 cartes per començar a jugar. Te la pots canviar quan vulguis.</p>
+  <p class="mut">Toca una colla per veure què la fa especial. <b>Si és el primer cop, tria'n una d'una estrella ★.</b> La pots canviar quan vulguis.</p>
   <div id="collaList" class="collas"></div>
 </section>
 
@@ -810,7 +821,7 @@ const DIFN={1:'Fàcil',2:'Mitjana',3:'Difícil'};const stars=n=>`<i class="st">$
 function camisa(k,sx=''){const f=k.ratlles?'url(#rt'+k.id+sx+')':k.color;return `<svg viewBox="0 0 52 56">${k.ratlles?`<defs><pattern id="rt${k.id}${sx}" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#fff"/><rect width="2.6" height="5" fill="${RAT}"/></pattern></defs>`:''}<path d="M16 4 L26 9 L36 4 L50 13 L44 24 L39 21 L39 36 L13 36 L13 21 L8 24 L2 13 Z" fill="${f}" stroke="#1d1a1f" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 41 L39 41 L39 55 L28 55 L26 48 L24 55 L13 55 Z" fill="#fff" stroke="#1d1a1f" stroke-width="1.5" stroke-linejoin="round"/><rect x="12" y="34" width="28" height="7" fill="#1d1a1f"/><path d="M20 6 L26 14 L32 6" fill="none" stroke="#1d1a1f" stroke-width="1.5"/></svg>`}
 const CURT={minyons:'Minyons',vella:'Vella de Valls',joves:'Joves de Valls',verds:'Vilafranca',sants:'Sants',capgrossos:'Capgrossos',jovetgn:'Jove de Tarragona',barcelona:'Barcelona',gracia:'Gràcia',reus:'Xiquets de Reus',xtgn:'Xiquets de Tarragona',moixi:'Moixiganguers',spsp:'Sant Pere i Sant Pau',saballuts:'Saballuts',marrecs:'Marrecs de Salt'};
 function renderColles(){$('#collaList').innerHTML=[...COLLES].sort((a,b)=>CURT[a.id].localeCompare(CURT[b.id],'ca')).map(k=>`<button class="colla ${S.colla===k.id?'sel':''}" data-c="${k.id}" style="--k:${k.color}">${camisa(k)}<b>${CURT[k.id]}</b><span class="dif" title="Dificultat ${DIFN[k.dif]}">${stars(k.dif)}</span></button>`).join('')}
-function pickColla(id){S.colla=id;cleanDeck();save();applyColor();menu();if(!S.tut){S.tut=1;save();tutorial()}else if(PRE)preGame();PRE=false}
+function pickColla(id){S.colla=id;cleanDeck();save();applyColor();menu();if(!S.tut){S.tut=1;save();tutorial(0,true)}else if(PRE)preGame();PRE=false}
 $('#collaList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=colla(b.dataset.c);
   sheet(`<div class="cdet">${camisa(k,"d")}<h3>${esc(k.nom)}</h3><p class="dif">${stars(k.dif)} Dificultat ${DIFN[k.dif].toLowerCase()}</p><p><b>${k.tret}.</b> ${k.hab}</p></div><div class="acts"><button class="pri" id="cOk">Tria aquesta colla</button><button id="xC">Mira'n una altra</button></div>`);
   $('#cOk').onclick=()=>{closeSheet();pickColla(k.id)};$('#xC').onclick=closeSheet});
@@ -1403,8 +1414,8 @@ function renderGame(){if(!G||G.fast)return;const me=P(0),rv=P(1),myTurn=G.turn==
   ${MULTI()?`<div class="rvm">${G.p.slice(1).map((r,j)=>{const k=colla(r.cid),t=total(r),ne=r.pl?effNerv(j+1,r.pl):0;return `<div class="rv1${G.turn===j+1?' act':''}" data-rv="${j+1}" style="--rc:${k.color}"><b>${CURT[r.cid]}</b><span class="num">${t.t}</span><div class="mc">${r.pl?`${ne?`<span class="nerv">${ne}</span>`:''}${cardHTML(r.pl.id,{w:38,col:k.color,r:'C'})}`:'<div class="empty" style="width:38px;height:52px"></div>'}</div></div>`}).join('')}</div>`:`<div class="rvz" id="rvz"><div class="inf"><b class="who">${esc(kr.nom)}</b><div class="row1"><span class="num">${tr.t}</span><span class="mut" style="font-size:12px;font-weight:700;margin-left:-6px">punts</span>${dots(rv)}</div></div>
    <div class="rvc">${rv.pl?`${rne?`<span class="nerv">${rne}</span>`:''}${cardHTML(rv.pl.id,{w:52,uid:'p'+rv.pl.u,col:kr.color,r:'C'})}`:`<div class="empty" style="width:52px"></div>`}</div></div>`}
   <div class="scene${PFOTOS['pl-'+G.placa.id]?' ph':''}"${PFOTOS['pl-'+G.placa.id]?` style="--pf:url('${PFOTOS['pl-'+G.placa.id].f}')"`:''}><div class="stage">${x?`<div class="inplay">${ne?`<span class="nerv">${ne} nervi${ne>1?'s':''}</span>`:''}${cardHTML(x.id,{mine:1,uid:'p'+x.u,col:km.color,r:best(x.id)})}</div>`:`<div class="empty big">${me.bench.length?'Toca un assajat per portar-lo a plaça':'Posa un castell de la mà'}</div>`}
-   <div class="me-info"><span class="mut" style="margin:0">Els teus punts</span><span class="num">${tm.t}</span>${dots(me)}${me.sc.length?`<div class="fets">${me.sc.map(q=>`<span class="${q.r}${q.pil?' pil':''}${!q.pil&&q.pts&&!bestOf(me.sc).includes(q)?' rpt':''}">${q.id} <b>${q.r==='desc'||q.r==='carr'?q.pts:'✗'}</b></span>`).join('')}</div>`:''}${x?pinyaIcons(0,x):me.carry.length?`<div class="mut">${me.carry.length} pinyes t'esperen</div>`:''}</div></div></div>
-  <div class="benchz">${slots}</div>
+   <div class="me-info"><span class="mut" style="margin:0">Els teus punts</span><span class="num">${tm.t}</span><span class="lb">Intents que et queden</span>${dots(me)}${me.sc.length?`<div class="fets">${me.sc.map(q=>`<span class="${q.r}${q.pil?' pil':''}${!q.pil&&q.pts&&!bestOf(me.sc).includes(q)?' rpt':''}">${q.id} <b>${q.r==='desc'||q.r==='carr'?q.pts:'✗'}</b></span>`).join('')}</div>`:''}${x?`<span class="lb">Pinya del castell: ${Math.min(s.h,s.n)} de ${s.n}</span>`+pinyaIcons(0,x):me.carry.length?`<div class="mut">${me.carry.length} pinyes t'esperen</div>`:''}</div></div></div>
+  <div class="zl"><span>Castells assajats (preparats per a les rondes següents)</span></div><div class="benchz">${slots}</div><div class="zl"><span>La teva mà · toca una carta</span></div>
   <div class="hand" id="hand">${(()=>{const g=[];me.hand.forEach(c=>{const e=C[c.id].k==='energia'&&g.find(x=>x.c.id===c.id);if(e){e.n++;e.nw=e.nw||(G.newU&&G.newU.includes(c.u))}else g.push({c,n:1,nw:G.newU&&G.newU.includes(c.u)})});return g.map(x=>cardHTML(x.c.id,{mine:1,w:78,uid:x.c.u,cnt:x.n>1?x.n:0,cls:x.nw?'new':''})).join('')})()}</div>
   ${hintHTML()}`;
   const b=$('#bInt');b.classList.toggle('hide',!(myTurn&&s&&s.can));b.textContent=s&&s.can==='carr'?'Carregar':'Descarregar';b.disabled=false;
@@ -1428,7 +1439,7 @@ function inplayMenu(i,x){const p=P(i),my=i===0&&G.turn===0&&!G.over,acts=[];
   if(my&&x===p.pl){if(intentOk(p,x)){if(win(p))acts.push(['Desmuntar (gasta l\'intent, perds la meitat de la pinya)',()=>desmuntar(0)])}else acts.push(['Retirar aquest castell',()=>retirar(0)])}
   if(x.att.length||x.pos.length)acts.unshift(null);
   const c=C[x.id];
-  sheet(`<div class="big">${cardHTML(x.id,{mine:i===0,w:140,col:colla(p.cid).color})}<div><p><b>${i?'Castell del rival':x===p.pl?'El teu castell a plaça':'Castell assajat'}</b></p><p class="stat">${statusText(i,x)}</p><p class="mut" style="font-size:14px">${c.pin} pinya base${c.sp.length?' + '+c.sp.join(' + '):''} · Desc. ${c.lv*10} · Carr. ${c.lv*6}${x.nerv?`<br>Nervis: ${x.nerv} (en compten ${effNerv(i,x)})`:''}${placaAgainst(i,x)?'<br>La plaça hi va en contra: +1 pinya':''}</p></div></div>${x.att.length||x.pos.length?`<p class="mut" style="font-size:14px">Té unides:</p>${attHTML(i,x)}`:''}<div class="acts">${acts.map((a,j)=>a?`<button class="${/Desmuntar|Retirar/.test(a[0])?'':'pri'}" data-a="${j}">${a[0]}</button>`:'').join('')}<button id="xC">Tancar</button></div>`);
+  sheet(`<div class="big">${cardHTML(x.id,{mine:i===0,w:140,col:colla(p.cid).color})}<div><p><b>${i?'Castell del rival':x===p.pl?'El teu castell a plaça':'Castell assajat'}</b></p><p class="stat">${statusText(i,x)}</p><p class="mut" style="font-size:14px">Necessita ${c.pin} ${c.pin===1?'pinya':'pinyes'}${c.sp.length?' + '+c.sp.map(x=>({F:'folre',M:'manilles',P:'puntals'})[x]).join(' + '):''} · ${c.lv*10} punts descarregat, ${c.lv*6} carregat${x.nerv?`<br>Nervis: ${x.nerv} (en compten ${effNerv(i,x)})`:''}${placaAgainst(i,x)?'<br>La plaça hi va en contra: +1 pinya':''}</p></div></div>${x.att.length||x.pos.length?`<p class="mut" style="font-size:14px">Té unides:</p>${attHTML(i,x)}`:''}<div class="acts">${acts.map((a,j)=>a?`<button class="${/Desmuntar|Retirar/.test(a[0])?'':'pri'}" data-a="${j}">${a[0]}</button>`:'').join('')}<button id="xC">Tancar</button></div>`);
   $('#xC').onclick=closeSheet;$('#ovl .acts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){acts[+b.dataset.a][1]();closeSheet();renderGame()}})}
 function handMenu(card){const i=0,p=P(0),c=C[card.id],my=G.turn===0&&!G.over,acts=[];
   if(my){
@@ -1441,7 +1452,7 @@ function handMenu(card){const i=0,p=P(0),c=C[card.id],my=G.turn===0&&!G.over,act
     else if(c.k==='placa'&&canPlay(0,card))acts.push(['Portar l\'actuació a aquesta plaça',()=>actPlaca(0,card)]);
   }
   let why='';if(my&&!acts.length){if(c.k==='energia'&&p.energy>=energyMax(p))why='Ja has unit la pinya d\'aquest torn.';else if(c.k==='energia'&&c.e!=='pinya'&&c.e!=='gala'){const nm=({F:'folre',M:'manilles',P:'puntals'})[c.e],cs=[p.pl,...p.bench].filter(Boolean);why=!cs.length?'Primer has de tenir un castell en joc.':cs.some(x=>C[x.id].sp.includes(c.e)&&hasSp(x,c.e))?`El teu castell ja té ${nm}: no en cal més.`:c.e==='M'&&cs.some(x=>C[x.id].sp.includes('M'))?'Primer cal unir el folre, i després les manilles.':`Ara no tens cap castell que necessiti ${nm}.`}else if(c.k==='energia')why=p.pl||p.bench.length?'En aquesta plaça el teu castell no admet més pinya.':'Primer has de tenir un castell en joc.';else if(c.k==='cap'&&p.cap)why='Ja has jugat un cap de colla aquest torn.';else if(c.k==='placa'&&p.plc)why='Ja has canviat de plaça aquest torn.';else if(c.co&&c.co!==p.cid)why='És una carta d\'una altra colla.';else if(c.k==='castell'&&!c.basic)why='Cal un castell de la mateixa família que ja fos en joc abans d\'aquest torn.';else why='Ara mateix no la pots jugar.'}
-  sheet(`<div class="big">${cardHTML(card.id,{mine:1,w:150})}<div>${c.k==='castell'?`<p><b>${FAMN[c.fam]}</b> · N${c.lv}<br>Pinya ${c.pin}${c.sp.length?' + '+c.sp.join(' + '):''}<br>Desc. ${c.lv*10} · Carr. ${c.lv*6}${c.gr>=5?'<br>Moneda de risc':''}</p>`:`<p>${c.tx}</p>`}<p class="mut">${why}</p></div></div><div class="acts">${acts.map((a,j)=>`<button class="pri" data-a="${j}">${esc(a[0])}</button>`).join('')}<button id="xC">Tancar</button></div>`);
+  sheet(`<div class="big">${cardHTML(card.id,{mine:1,w:150})}<div>${c.k==='castell'?`<p><b>${c.lv*10} punts</b> si el descarregues (${c.lv*6} carregat)<br>Necessita <b>${c.pin} ${c.pin===1?'pinya':'pinyes'}</b>${c.sp.length?' + '+c.sp.map(x=>({F:'folre',M:'manilles',P:'puntals'})[x]).join(' + '):''}<br><span class="mut">${FAMN[c.fam]} · nivell ${c.lv}${c.basic?' · es pot posar directament':' · cal pujar-hi de pis'}</span>${c.gr>=5?'<br>Es tira la moneda de risc':''}</p>`:`<p>${c.tx}</p>`}<p class="mut">${why}</p></div></div><div class="acts">${acts.map((a,j)=>`<button class="pri" data-a="${j}">${esc(a[0])}</button>`).join('')}<button id="xC">Tancar</button></div>`);
   $('#xC').onclick=closeSheet;$('#ovl .acts').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){acts[+b.dataset.a][1]();closeSheet();renderGame()}})}
 $('#bInt').onclick=async()=>{if(G.turn!==0)return;$('#bInt').disabled=true;await attempt(0);renderGame();const r=G.lastRes;if(r&&r.i===0)toast(r.res==='desc'?`${r.id} descarregat! +${r.pts}`:r.res==='carr'?`${r.id} carregat, +${r.pts}`:`${r.id} ha fet llenya`)};
 $('#bDes').onclick=()=>{const p=P(0);if(!p.pl)return;if(!intentOk(p,p.pl))retirar(0);else desmuntar(0);renderGame()};
@@ -1485,10 +1496,16 @@ function tutSteps(){const k=colla(S.colla)||COLLES[0],cw=96;const cc=id=>cardHTM
  {t:'Les altres cartes',h:`<div class="tv">${cc('baixos')}${cc('assaig')}${cc('aigua')}</div><ul><li><b>Posicions</b>: s'uneixen a un castell i l'ajuden.</li><li><b>Cap de colla</b>: només 1 per torn.</li><li><b>Material</b>, <b>temps</b> i les cartes <b>de colla</b> (només per a la teva colla): tantes com vulguis.</li><li>Les cartes de <b>plaça</b> porten l'actuació a una altra plaça: 1 per torn.</li><li>La <b>plaça</b> (a dalt de tot) té una norma per a les dues colles. Toca-la per llegir-la i veure les últimes jugades. Si toques la franja del rival, en veuràs tots els detalls.</li></ul>`},
  {t:'La teva colla',h:`<p><b>${k.nom}</b></p><p><b>${k.tret}:</b> ${k.hab}</p><p>Cada colla té una habilitat diferent. Durant la partida, la barra de <b>consells</b> et dirà què pots fer a cada moment. La pots amagar quan ja en sàpigues.</p><p>Els <b>sobres</b> són per col·leccionar: totes les cartes es poden fer servir a la baralla encara que no les tinguis.</p>`}
  ]}
-function tutorial(i=0){const st=tutSteps(),x=st[i];
+function quickSteps(){const k=colla(S.colla)||COLLES[0];const cc=id=>cardHTML(id,{w:84,r:'C',col:k.color});
+ return [
+ {t:'Benvingut a la plaça!',h:`<div class="tv">${cc('3de8')}${cc('4de8')}${cc('Pde6')}</div><p>Ets el cap de colla. Fas castells al costat d'una altra colla i <b>guanya qui suma més punts</b>.</p><p>Compten els teus <b>3 millors castells i 1 pilar</b>.</p>`},
+ {t:'Cada ronda, 3 passos',h:`<ol class="qs"><li><b>Posa un castell</b> de la mà a plaça.</li><li><b>Dona-li pinya</b>: una carta de Pinya per torn, fins que tingui les boletes plenes.</li><li>Al <b>quart torn</b>, toca <b>Descarregar</b> i sumes els punts.</li></ol><p class="mut">Hi ha 6 rondes: 5 castells i 1 pilar.</p>`},
+ {t:'No cal que t\'ho aprenguis',h:`<p>A cada pas, la <b>franja groga</b> de baix et diu què pots fer i la carta que toca <b>brilla</b>.</p><p>Toca qualsevol carta per llegir què fa. La resta de normes les tens a la rodeta ⚙ de l'inici.</p>`}
+ ]}
+function tutorial(i=0,quick=false){const st=quick?quickSteps():tutSteps(),x=st[i];
  sheet(`<div class="tut"><h2>${x.t}</h2>${x.h}<div class="dots">${st.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="acts" style="grid-template-columns:1fr 1fr">${i?'<button id="tPrev">Enrere</button>':'<button id="tSkip">Saltar</button>'}<button class="pri" id="tNext">${i<st.length-1?'Següent':'A jugar!'}</button></div></div>`);
- const pv=$('#tPrev'),sk=$('#tSkip');if(pv)pv.onclick=()=>tutorial(i-1);if(sk)sk.onclick=closeSheet;
- $('#tNext').onclick=()=>{if(i<st.length-1)tutorial(i+1);else{closeSheet();S.hints=true;save();if(!G)startGame()}}}
+ const pv=$('#tPrev'),sk=$('#tSkip');if(pv)pv.onclick=()=>tutorial(i-1,quick);if(sk)sk.onclick=closeSheet;
+ $('#tNext').onclick=()=>{if(i<st.length-1)tutorial(i+1,quick);else{closeSheet();S.hints=true;save();if(!G)startGame()}}}
 
 function computeHint(){const p=P(0);if(G.over||G.turn!==0)return null;
  const H=(t,u)=>({t,u});
@@ -1507,7 +1524,7 @@ function computeHint(){const p=P(0);if(G.over||G.turn!==0)return null;
  if(p.energy<energyMax(p)){const py=p.hand.find(c=>C[c.id].k==='energia'&&energyTargets(0,c).length);if(py)return H(`Encara pots unir una carta de pinya a un castell assajat.`,String(py.u))}
  const pl=p.hand.find(c=>['cap','material','temps','colla','placa'].includes(C[c.id].k)&&canPlay(0,c));if(pl)return H(`Pots jugar ${C[pl.id].nom}: toca-la per veure què fa.`,String(pl.u));
  return H(ROND&&p.turns%ROND?`Torn ${rondT(p)} de ${ROND} per preparar la ronda. Quan acabis, toca «Acabar torn».`:'Ja has fet tot el que podies. Toca «Acabar torn».','#bFi')}
-function hintHTML(){G.hint=null;if(S.hints===false||G.turn!==0)return '';const h=computeHint();G.hint=h;if(!h)return '';return `<div class="hint"><b>${esc(h.t)}</b><button id="hOff" aria-label="Amaga els consells">✕</button></div>`}
+function hintHTML(){G.hint=null;if(S.hints===false||G.turn!==0)return '';const h=computeHint();G.hint=h;if(!h)return '';return `<div class="hint"><span class="hi" aria-hidden="true">👉</span><b>${esc(h.t)}</b><button id="hOff" aria-label="Amaga els consells">✕</button></div>`}
 
 /* ---------- NORMES ---------- */
 function renderNormes(){$('#vNormes').innerHTML=`<h2>Com es juga</h2>
