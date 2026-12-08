@@ -839,8 +839,8 @@ function preGame(){const k=colla(S.colla);if(!k){renderColles();return show('vCo
   sheet(`<div class="pre"><h3>Preparem l'actuació</h3><div class="pcol">${camisa(k,'p')}<div><b>${esc(CURT[k.id])}</b><span>${stars(k.dif)} ${esc(k.tret)}</span></div><button id="pCan">Canvia de colla</button></div><p class="hab">${k.hab}</p><p style="margin:14px 0 0"><b>Quantes colles hi actuen?</b></p><div class="stp"><button id="ncM" aria-label="Menys colles">−</button><div><b id="ncV"></b><span id="ncT"></span></div><button id="ncP" aria-label="Més colles">+</button></div>${S.decks.length>1?`<p style="margin:14px 0 0"><b>Amb quina baralla?</b></p><div class="seg">${S.decks.map((x,i)=>`<button data-dk="${i}" class="${i===S.dk?'on':''}">${esc(x.nom)}</button>`).join('')}</div>`:''}</div><div class="acts"><button class="pri" id="pGo">A plaça!</button><button id="xC">Ara no</button></div>`);
   const nc=v=>{S.nco=Math.min(4,Math.max(2,v));save();$('#ncV').textContent=S.nco;$('#ncT').textContent=S.nco===2?'colles a plaça':'colles a plaça · diada';$('#ncM').disabled=S.nco<=2;$('#ncP').disabled=S.nco>=4};nc(S.nco||2);$('#ncM').onclick=()=>nc(S.nco-1);$('#ncP').onclick=()=>nc(S.nco+1);$('#pGo').onclick=()=>{closeSheet();startGame()};$('#xC').onclick=closeSheet;$('#pCan').onclick=()=>{closeSheet();PRE=true;renderColles();show('vColla')}}
 $('#bJugar').onclick=()=>navigator.webdriver&&!window.__pre?startGame():preGame();
-$('#bConf').onclick=()=>{sheet(`<h3>Configuració</h3>${spdHTML()}<div class="conf"><button id="gTut">Com es juga (tutorial)</button><button id="gNor">Normes completes</button><button id="gCre">Crèdits de les fotos</button></div><div class="acts"><button id="xC">Tanca</button></div>`);
-  $('#xC').onclick=closeSheet;$('#gTut').onclick=()=>{closeSheet();tutorial()};$('#gNor').onclick=()=>{closeSheet();show('vNormes');renderNormes()};$('#gCre').onclick=()=>{closeSheet();show('vCredits');renderCredits()}};
+$('#bConf').onclick=()=>{sheet(`<h3>Configuració</h3>${spdHTML()}<div class="conf"><button id="gSnd"></button><button id="gTut">Com es juga (tutorial)</button><button id="gNor">Normes completes</button><button id="gCre">Crèdits de fotos i música</button></div><div class="acts"><button id="xC">Tanca</button></div>`);
+  const sl=()=>{$('#gSnd').textContent='So i música: '+(S.snd!==false?'activats':'apagats')};sl();$('#gSnd').onclick=()=>{S.snd=S.snd===false;save();sl();if(S.snd===false)tocStop(true);else snd('nou')};$('#xC').onclick=closeSheet;$('#gTut').onclick=()=>{closeSheet();tutorial()};$('#gNor').onclick=()=>{closeSheet();show('vNormes');renderNormes()};$('#gCre').onclick=()=>{closeSheet();show('vCredits');renderCredits()}};
 
 /* ---------- ESTADÍSTIQUES ---------- */
 function renderStats(){const X=S.sx||{},st=S.st,n=st.w+st.l+st.t,r=X.r||{},own=Object.keys(S.col).filter(k=>C[k]).length,tot=Object.keys(C).length,ownc=Object.keys(S.col).filter(k=>k.includes('@')).length;
@@ -1010,6 +1010,7 @@ function renderCredits(){const ks=Object.keys(FOTOS).sort((a,b)=>{const [ca,ia]=
   foto.all=1;
   $('#vCredits').innerHTML=`<h2>Fotos dels cromos</h2><p class="mut">${ks.length} cromos tenen foto de Wikimedia Commons, amb llicència lliure. Toca una foto per veure-la en gran, amb l'autor, la llicència i l'enllaç a l'original. Els dibuixos són propis.</p><p><b>Revisió:</b> si una foto no val (castell incomplet, una altra colla, no es veu bé), toca «No val» a sota. Deixarà de sortir al teu joc. Quan acabis, toca «Copia la llista» i enganxa-la al xat perquè la traiem per a tothom.</p><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px"><button class="pri" id="cpBad">Copia la llista (<span id="nBad">${nb()}</span>)</button></div><textarea id="taBad" class="hide" style="width:100%;height:90px;font:13px monospace"></textarea><div class="grid" id="fotoGrid">${ks.map(k=>{const [co,id]=k.split('|');return `<div data-k="${k}"><div class="fluid">${cardHTML(id,{cro:co,r:'C'})}</div><button class="nv ${S.bad[k]?'on':''}" data-bad="${k}">${S.bad[k]?'Marcada: no val':'No val'}</button></div>`}).join('')}</div>`;
   foto.all=0;
+  $('#vCredits').insertAdjacentHTML('beforeend',`<h3 style="margin-top:26px">Música</h3><p class="mut" style="font-size:13px">«Toc de castells», del disc «Les Festes de Santa Tecla -Tarragona-» (Fonoteca de Música Tradicional Catalana, sèrie 3: Festes tradicionals, vol. 2). Font: <a href="https://calaix.gencat.cat/handle/10687/53413" target="_blank" rel="noopener">Calaix, Generalitat de Catalunya</a>, consultat el 8-12-2026.</p>`);
   $('#vCredits').insertAdjacentHTML('beforeend',`<h3 style="margin-top:26px">Fotos de places i altres cartes</h3><ul class="mut" style="font-size:13px;padding-left:18px">${Object.keys(PFOTOS).filter(k=>PFOTOS[k].u).map(k=>`<li><b>${esc(C[k].nom)}</b>. ${credit(PFOTOS[k])}</li>`).join('')}</ul>`);
   $('#fotoGrid').onclick=e=>{const bb=e.target.closest('[data-bad]');if(bb){const k=bb.dataset.bad;if(S.bad[k])delete S.bad[k];else S.bad[k]=1;save();bb.classList.toggle('on',!!S.bad[k]);bb.textContent=S.bad[k]?'Marcada: no val':'No val';$('#nBad').textContent=nb();return}
     const t=e.target.closest('[data-k]');if(t){const [co,id]=t.dataset.k.split('|');foto.all=1;cromoInfo(id,co,1);foto.all=0}};
@@ -1208,18 +1209,24 @@ async function coin(i,label){const cara=RND()<.5;if(!G.fast&&i===0||!G.fast&&i==
 const coinHTML=(cls='')=>`<div class="coin ${cls}" id="cn"><div class="in"><div class="fc"><svg viewBox="0 0 40 40"><circle cx="20" cy="9" r="5" fill="#6b4a05"/><path d="M12 36 V22 a8 8 0 0 1 16 0 V36z" fill="#6b4a05"/><path d="M27 21 l7 -13" stroke="#6b4a05" stroke-width="4.5" stroke-linecap="round"/></svg></div><div class="fc bk"><svg viewBox="0 0 40 40"><path d="M8 8 L32 32 M32 8 L8 32" stroke="#4a4d57" stroke-width="6" stroke-linecap="round"/></svg></div></div></div>`;
 async function showCoin(label,cara){sheet(`<h3>${esc(label)}</h3>${coinHTML('spin')}<p id="cnr" class="coinr">&nbsp;</p><p class="mut" style="font-size:14px">Cara: l'enxaneta fa l'aleta. Creu: el castell tremola.</p>`,'ctr');await sleep(1000);const e=$('#cn');if(e){e.classList.remove('spin');if(!cara)e.classList.add('creu');await sleep(700);const r=$('#cnr');if(r)r.textContent=cara?'Cara! Surt bé':'Creu...'}await sleep(1100);closeSheet()}
 /* el gran moment: el castell puja pis a pis, i es descarrega, es carrega o fa llenya */
-function castellShow(i,id,res,pts){if(G.fast)return Promise.resolve();return new Promise(done=>{const c=C[id],k=colla(P(i).cid),n=c.pis;G.shown=true;
+/* el toc de castells de veritat (Fonoteca de Música Tradicional Catalana): sona mentre puja el castell i continua d'un castell al següent */
+let TOC=null,tocT=null;
+function tocLoad(){try{if(!TOC){TOC=new Audio('snd/toc.mp3');TOC.preload='auto'}}catch(e){}}
+function tocPlay(){if(S.snd===false)return false;try{tocLoad();clearInterval(tocT);TOC.volume=.9;if(TOC.ended||(TOC.duration&&TOC.currentTime>TOC.duration-12))TOC.currentTime=0;const q=TOC.play();q&&q.catch(()=>{});return true}catch(e){return false}}
+function tocStop(hard){if(!TOC)return;clearInterval(tocT);if(hard){TOC.pause();return}tocT=setInterval(()=>{TOC.volume=Math.max(0,TOC.volume-.07);if(TOC.volume<=.02){clearInterval(tocT);TOC.pause()}},50)}
+const tocOn=()=>!!(TOC&&!TOC.paused&&TOC.readyState>=2);
+function castellShow(i,id,res,pts){if(G.fast)return Promise.resolve();tocPlay();return new Promise(done=>{const c=C[id],k=colla(P(i).cid),n=c.pis;G.shown=true;
   const d=document.createElement('div');d.className='cshow';d.style.setProperty('--k',k.color);
   d.innerHTML=`<div class="who">${i===0?'La teva colla':esc(k.nom)}</div><div class="cnm">${c.nom}</div><div class="cs">${castellArt(c,k.color,{})}</div><div class="res"></div><small>Toca per continuar</small>`;
   document.body.appendChild(d);const cs=d.querySelector('.cs svg'),rs=d.querySelector('.res');
   let st=0,fin=false,tm=null;const top=res==='llenya'?Math.max(2,n-2):n;
   const end=()=>{if(fin)return;fin=true;clearTimeout(tm);
-    if(res==='llenya'){d.classList.add('fall');snd('llenya');buzz&&buzz([60,40,120]);rs.innerHTML='Llenya!'}
+    if(res==='llenya'){tocStop(true);d.classList.add('fall');snd('llenya');buzz&&buzz([60,40,120]);rs.innerHTML='Llenya!'}
     else{cs.style.setProperty('--rv','100%');rs.innerHTML=`${res==='desc'?'Descarregat!':'Carregat'} <b>+${pts}</b>`;snd(res==='desc'?'top':'rar');
       if(res==='desc'){const cols=[k.color,'#ffd54a','#fff','#ff7a59'];for(let j=0;j<46;j++){const sp=document.createElement('span');sp.className='cf'+(j%3===0?' st':'');const a=Math.random()*6.283,r=(.25+Math.random()*.75)*Math.max(innerWidth,innerHeight)*.55;sp.style.cssText=`background:${cols[j%4]};color:${cols[j%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r+innerHeight*.12}px;--r:${Math.random()*900-450}deg;--t:${.8+Math.random()*.8}s`;d.appendChild(sp)}}}
     d.classList.add('fi');tm=setTimeout(close,res==='desc'?2100:1700)};
-  const close=()=>{clearTimeout(tm);d.remove();done()};
-  const step=()=>{st++;cs.style.setProperty('--rv',(14+86*st/n)+'%');snd('pis'+st);if(st>=top)tm=setTimeout(end,res==='llenya'?420:520);else tm=setTimeout(step,300)};
+  const close=()=>{clearTimeout(tm);tocStop();d.remove();done()};
+  const step=()=>{st++;cs.style.setProperty('--rv',(14+86*st/n)+'%');if(!tocOn())snd('pis'+st);if(st>=top)tm=setTimeout(end,res==='llenya'?420:520);else tm=setTimeout(step,300)};
   d.onclick=()=>{if(!fin)end();else close()};tm=setTimeout(step,450)})}
 async function attempt(i){
   const p=P(i),x=p.pl,c=C[x.id],s=status(i,x);if(!s.can)return;
@@ -1342,7 +1349,7 @@ function startGame(o={}){
   RND=o.daily?seeded(dseed()^0x9e3779b9):Math.random;
   if(deckN(S.deck)!==40){toast('La teva baralla ha de tenir 40 cartes.');show('vMazo');renderDeck();return}
   const dl=o.daily?daily():null,NC=dl?2:Math.min(4,Math.max(2,window.__n||S.nco||2)),rivals=dl?[dl.rival]:shuffle(COLLES.filter(k=>k.id!==S.colla&&k.id!==window.__rival)).slice(0,NC-1);if(window.__rival)rivals[0]=colla(window.__rival);const rival=rivals[0];
-  G={p:[newPlayer(S.colla,S.deck,false),...rivals.map(r=>newPlayer(r.id,cpuDeck(r.id),true))],turn:0,tick:0,log:[],placa:dl?dl.pl:gpick(PLACES),rival,over:false,fast:false,faixa:-1,daily:!!dl,t0:Date.now()};
+  G={p:[newPlayer(S.colla,S.deck,false),...rivals.map(r=>newPlayer(r.id,cpuDeck(r.id),true))],turn:0,tick:0,log:[],placa:dl?dl.pl:gpick(PLACES),rival,over:false,fast:false,faixa:-1,daily:!!dl,t0:Date.now()};if(S.snd!==false&&!navigator.webdriver){tocLoad();try{TOC.currentTime=0}catch(e){}}
   document.documentElement.style.setProperty('--rc',rival.color);
   for(const k of G.p.keys()){const p=P(k);let tries=0;do{p.deck.push(...p.hand);p.hand=[];shuffle(p.deck);draw(p,p.cid==='marrecs'&&RULES.ma?8:7);tries++}while(!p.hand.some(c=>C[c.id].k==='castell'&&C[c.id].basic)&&tries<20);
     /* no es comença amb cap castell a plaça: cada colla tria quin hi posa */
@@ -1513,7 +1520,7 @@ function renderNormes(){$('#vNormes').innerHTML=`<h2>Com es juga</h2>
 
 /* ---------- INICI ---------- */
 load();applyColor();if(S.colla)menu();else{renderColles();show('vColla')}
-window.__castells={C,genDeck,pathTo,renderGame,handMenu,energyTargets,castellArt,cardHTML,get G(){return G},S:()=>S,cpuDeck,cpuTurn,attempt,endTurn,setFast(v){if(G)G.fast=v}};
+window.__castells={C,castellShow,tocState:()=>TOC?[TOC.paused,TOC.currentTime,TOC.readyState,TOC.volume]:null,genDeck,pathTo,renderGame,handMenu,energyTargets,castellArt,cardHTML,get G(){return G},S:()=>S,cpuDeck,cpuTurn,attempt,endTurn,setFast(v){if(G)G.fast=v}};
 /* per provar: cinc tocs seguits al logo regalen 10 sobres */
 {let n=0,t=0;$('.logo').addEventListener('click',()=>{clearTimeout(t);t=setTimeout(()=>n=0,1500);if(++n>=5){n=0;S.sob+=10;save();$('#nSob').innerHTML=`<span class="n">${S.sob}</span>`;snd('rar');toast('Mode de prova: +10 sobres')}})}
 /* la versió nova s'aplica sola: es comprova en obrir i en tornar a la pestanya */
