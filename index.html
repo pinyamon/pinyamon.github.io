@@ -469,7 +469,7 @@ const COLLES=[
  {id:'barcelona',dif:3,nom:'Castellers de Barcelona',color:'#b3202a',tret:'Perseverants',hab:'Si el castell és de la mateixa família que l\'últim que han fet, necessita 1 pinya menys, i cada castell descarregat que hagin pujat de pis suma +15. Després d\'una ronda sense descarregar res, roben 1 carta més.'},
  {id:'gracia',dif:1,nom:'Castellers de la Vila de Gràcia',color:'#1c2f5e',tret:'Germanor',hab:'Les places en contra no els afecten. Un cop per partida, el rival els deixa 1 pinya.'},
  {id:'reus',dif:1,nom:'Xiquets de Reus',color:'#9a6a3e',tret:'Solidesa',hab:'Els seus castells ignoren el primer nervi, i si descarreguen un castell que tenia nervis, +5 punts. La moneda de risc només els fa fer llenya amb 2 nervis o més.'},
- {id:'xtgn',dif:3,nom:'Xiquets de Tarragona',color:'#d42a35',tret:'Degans',ratlles:1,hab:'Poden pujar de pis un castell el mateix torn que l\'han posat en joc, i cada cop que pugen de pis roben 1 carta. Cada castell descarregat que hagi pujat de pis suma +20.'},
+ {id:'xtgn',dif:3,nom:'Xiquets de Tarragona',color:'#d42a35',tret:'Ofici',ratlles:1,hab:'Poden pujar de pis un castell el mateix torn que l\'han posat en joc, i cada cop que pugen de pis roben 1 carta. Cada castell descarregat que hagi pujat de pis suma +20.'},
  {id:'moixi',dif:2,nom:'Moixiganguers d\'Igualada',color:'#7f5fb0',tret:'Ambiciosos',hab:'Com més avança l\'actuació, millor: a partir del 4t intent, tot necessita 1 pinya menys.'},
  {id:'spsp',dif:2,nom:'Xiquets de Sant Pere i Sant Pau',color:'#5fb5a3',tret:'Precisió',hab:'Els pilars necessiten 1 pinya menys i sumen +10. Les posicions tenen doble efecte.'},
  {id:'saballuts',dif:2,nom:'Castellers de Sabadell',color:'#5aa84a',tret:'Imprevisibles',hab:'Quan posen un castell a plaça tiren una moneda: cara, necessita 1 pinya menys; creu, en necessita 1 més però roben 2 cartes.'},
@@ -576,7 +576,7 @@ CX('gracia','gr-simpatia','Simpatia','El rival et deixa 1 pinya: s\'uneix al teu
 CX('gracia','gr-barri','Festa de barri','Robes 2 cartes.',{draw:2});
 CX('reus','re-espatlles','Espatlles amples','El teu castell a plaça ignora 2 nervis.',{ign:2,needPl:1});
 CX('reus','re-pedra','Com una pedra','Robes 1 carta i el teu proper castell descarregat suma +10.',{draw:1,hb:10});
-CX('xtgn','xt-antics','Els més antics','El teu proper castell descarregat suma +10.',{hb:10});
+CX('xtgn','xt-antics','Matalassers','El teu proper castell descarregat suma +10.',{hb:10});
 CX('xtgn','xt-ofici','Ofici','Robes 2 cartes.',{draw:2});
 CX('moixi','mx-promesa','Promesa','Robes 1 carta i el proper intent necessita 1 pinya menys.',{draw:1,minus:1});
 CX('moixi','mx-creixer','Créixer','Robes 1 carta per cada intent que ja has fet (màxim 3).',{drawInt:1});
@@ -1194,7 +1194,7 @@ function posTargets(i,card){const p=P(i),pe=C[card.id].pe;return [p.pl,...p.benc
 function removeHand(p,card){p.hand=p.hand.filter(c=>c.u!==card.u)}
 /* accions; retornen text o null si no es pot */
 function actPlace(i,card){G.lc=card.id;const p=P(i);removeHand(p,card);const x=inplay(card);if(!p.pl){toPlaca(i,x);log(`${short(i)}: ${card.id} a plaça.`)}else{p.bench.push(x);log(`${short(i)}: ${card.id} als assajats.`)}}
-function actEvo(i,card,x){G.lc=card.id;const p=P(i);removeHand(p,card);const old=x.id;p.vest.push({u:UID++,id:old});x.id=card.id;x.u=card.u;x.evo=G.tick;x.fet=false;if(p.cid==='xtgn'&&RULES.xd!==0){draw(p,1);log(`${short(i)}: ofici de degans, roben 1 carta.`)}log(`${short(i)}: puja de pis ${old} → ${card.id}.`)}
+function actEvo(i,card,x){G.lc=card.id;const p=P(i);removeHand(p,card);const old=x.id;p.vest.push({u:UID++,id:old});x.id=card.id;x.u=card.u;x.evo=G.tick;x.fet=false;if(p.cid==='xtgn'&&RULES.xd!==0){draw(p,1);log(`${short(i)}: ofici, roben 1 carta.`)}log(`${short(i)}: puja de pis ${old} → ${card.id}.`)}
 function actEnergy(i,card,x){G.lc=card.id;const p=P(i);removeHand(p,card);x.att.push(card);p.energy++;log(`${short(i)}: ${C[card.id].nom} al ${x.id}.`)}
 function actPos(i,card,x){G.lc=card.id;const p=P(i);removeHand(p,card);x.pos.push(card);log(`${short(i)}: ${C[card.id].nom} al ${x.id}.`);if(C[card.id].hist)histPlayed(i)}
 function histPlayed(i){const p=P(i);if(p.cid==='vella'){p.hb+=10;log(`${short(i)}: la Vella suma +10 al proper castell per la Històrica.`)}}
@@ -1260,7 +1260,7 @@ async function attempt(i){
   if(x.tossut){pts+=10;bon.push('perseverants')}
   if(p.cid==='capgrossos'&&res==='desc'&&x.nerv>0){pts+=RULES.cg||25;bon.push('resiliència')}
   if(p.cid==='vella'&&!pil&&res==='desc'&&RULES.ve!==0){pts+=RULES.ve||30;bon.push('història')}
-  if(p.cid==='xtgn'&&res==='desc'&&x.evo>=0){pts+=RULES.xt||20;bon.push('degans')}
+  if(p.cid==='xtgn'&&res==='desc'&&x.evo>=0){pts+=RULES.xt||20;bon.push('ofici')}
   if(p.cid==='barcelona'&&!pil&&res==='desc'&&x.evo>=0){pts+=RULES.ba||15;bon.push('perseverants')}
   if(res==='desc'&&G.placa.bon){pts+=G.placa.bon;bon.push('plaça')}
   if(res==='desc'&&isHome(G.placa,p.cid)){pts+=HOMEB;bon.push('a casa')}
