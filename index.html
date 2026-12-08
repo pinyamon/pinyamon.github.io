@@ -490,6 +490,9 @@ for(const n in LV){
   const sp=[];if(suf.startsWith('f')||suf==='sm')sp.push('F');if(suf.startsWith('fm'))sp.push('M');if(suf==='fmp')sp.push('P');
   C[n]={id:n,k:'castell',nom:n,fam,w0,pis,suf,lv:l,gr:GRUP(l),pin:PINYA(l),sp,ty,basic:BASICS.includes(n),branch:/a|s/.test(suf)};
 }
+/* decisió 8-12-2026: sense cartes de Folre/Manilles/Puntals; el castell només demana pinyes (sp0 recorda què portava) */
+const NOSP=(window.__rules||{}).nosp!==false;
+for(const c of Object.values(C)){c.sp0=c.sp;if(NOSP){c.pin+=Math.round(c.sp.length*((window.__rules||{}).nospx||0));c.sp=[]}}
 const KEEPB=(f,t)=>(!/a/.test(f.suf)||/a/.test(t.suf))&&(!/^s[fm]/.test(f.suf)||/^s[fm]/.test(t.suf));
 {const cs=Object.values(C),ok=new Set(BASICS);let ch=true;const ce=(f,t)=>f.fam===t.fam&&f.ty.includes('Pilar')===t.ty.includes('Pilar')&&f.id!==t.id&&!t.basic&&t.lv>=f.lv&&KEEPB(f,t);
  while(ch){ch=false;for(const t of cs)if(!ok.has(t.id)&&cs.some(f=>ok.has(f.id)&&ce(f,t))){ok.add(t.id);ch=true}}
@@ -631,7 +634,9 @@ for(const k of [...Object.keys(FOTOS),...SENSEFOTO]){const [co,id]=k.split('|');
 const cromosOf=id=>Object.keys(CROMOS).filter(k=>CROMOS[k].includes(id));
 const NCROMOS=Object.values(CROMOS).reduce((a,l)=>a+l.length,0);
 const HIST=Object.values(C).filter(c=>c.hist).map(c=>c.id);
-const STARTER={'3de8':3,'3de9f':2,'4de8':3,'4de9f':1,'2de7':2,'2de8f':1,'Pde6':2,'5de7':1,'pinya':12,'folre':5,'baixos':1,'segons':1,'enxaneta':1,'assaig':1,'crida':1,'aigua':1,'toc':1,'vent':1};
+if(NOSP)for(const k of ['folre','manilles','puntals','folrepr'])delete C[k];
+const STARTER0={'3de8':3,'3de9f':2,'4de8':3,'4de9f':1,'2de7':2,'2de8f':1,'Pde6':2,'5de7':1,'pinya':12,'folre':5,'baixos':1,'segons':1,'enxaneta':1,'assaig':1,'crida':1,'aigua':1,'toc':1,'vent':1};
+const STARTER={...STARTER0};if(NOSP){STARTER.pinya+=STARTER.folre;delete STARTER.folre}
 const RN={C:'Comuna',R:'Rara',D:'Daurada',H:'Històrica',G:'Gamma extra'};
 const RULES=Object.assign({keep:false,maxt:24,rond:4,stay:true},window.__rules||{});let MAXT=RULES.maxt;
 /* rondes: cada colla té ROND torns per preparar-se i només pot tirar el castell a l'últim torn de la ronda */
@@ -645,10 +650,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
   S.col=S.col||{};S.sob=S.sob??3;S.deck=S.deck||{...STARTER};if(!Array.isArray(S.decks)||!S.decks.length){S.decks=[{nom:'Baralla inicial',d:S.deck}];S.dk=0}S.dk=Math.min(S.dk||0,S.decks.length-1);S.deck=S.decks[S.dk].d;S.st=S.st||{w:0,l:0,t:0};S.hd=S.hd||[];
   if(S.day!==today()){if(S.day)S.sob+=2;S.day=today()}if(!S.g14){S.g14=1;S.sob+=5}
-  /* baralles antigues: 2 pinyes passen a ser 2 folres més */
+  for(const k of S.decks)for(const i of Object.keys(k.d))if(!C[i]){k.d.pinya=(k.d.pinya||0)+k.d[i];delete k.d[i]}
   /* base nova: els castells retirats de les baralles es canvien pel bàsic de la seva família */
   if(!S.g38){S.g38=1;const d=S.deck;for(const id of Object.keys(d)){const c=C[id];if(!c){delete d[id];continue}if(c.k!=='castell'||!c.ret)continue;let n=d[id];delete d[id];const b=BASICS.map(x=>C[x]).find(x=>x.fam===c.fam&&!x.branch)||C['3de8'];const put=Math.min(n,Math.max(0,4-(d[b.id]||0)));if(put)d[b.id]=(d[b.id]||0)+put;if(n-put)d.pinya=(d.pinya||0)+n-put}S.g31=1}
-  if(!S.g31){S.g31=1;if((S.deck.folre||0)<=2&&(S.deck.pinya||0)>=12){S.deck.pinya-=2;S.deck.folre=(S.deck.folre||0)+2}}save()}
+  S.g31=1;save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const colla=id=>COLLES.find(c=>c.id===id);
 const best=id=>{const o=S.col[id]||{};for(const r of['G','D','H','R','C'])if(o[r])return r;return C[id].hist?'H':'C'};
@@ -995,7 +1000,7 @@ function renderAlbum(){
   if(ALB.k)items=items.filter(x=>C[x.id].k===ALB.k);
   if(ALB.own)items=items.filter(x=>ALB.own==='si'?x.has:!x.has);
   const ks=Object.keys(KN).filter(k=>all.some(id=>C[id].k===k));
-  $('#albF').innerHTML=`<div class="fch">${[['','Totes'],...ks.map(k=>[k,KN[k]==='Pinya'?'Pinya i folre':KN[k]])].map(([k,n])=>`<button data-ak="${k}" class="${ALB.k===k?'on':''}">${n}</button>`).join('')}</div><div class="frow"><select id="albCo" aria-label="Filtra per colla"><option value="">Totes les colles</option>${[...COLLES].sort((a,b)=>CURT[a.id].localeCompare(CURT[b.id],'ca')).map(c=>`<option value="${c.id}" ${ALB.co===c.id?'selected':''}>${esc(CURT[c.id])}</option>`).join('')}</select><div class="fch sm">${[['','Totes'],['si','Les que tinc'],['no','Em falten']].map(([k,n])=>`<button data-ao="${k}" class="${ALB.own===k?'on':''}">${n}</button>`).join('')}</div></div><p class="mut fcnt">${items.length} ${items.length===1?'carta':'cartes'}${ALB.co?` · cromos i cartes pròpies de ${esc(CURT[ALB.co])}`:''}</p>`;
+  $('#albF').innerHTML=`<div class="fch">${[['','Totes'],...ks.map(k=>[k,KN[k]])].map(([k,n])=>`<button data-ak="${k}" class="${ALB.k===k?'on':''}">${n}</button>`).join('')}</div><div class="frow"><select id="albCo" aria-label="Filtra per colla"><option value="">Totes les colles</option>${[...COLLES].sort((a,b)=>CURT[a.id].localeCompare(CURT[b.id],'ca')).map(c=>`<option value="${c.id}" ${ALB.co===c.id?'selected':''}>${esc(CURT[c.id])}</option>`).join('')}</select><div class="fch sm">${[['','Totes'],['si','Les que tinc'],['no','Em falten']].map(([k,n])=>`<button data-ao="${k}" class="${ALB.own===k?'on':''}">${n}</button>`).join('')}</div></div><p class="mut fcnt">${items.length} ${items.length===1?'carta':'cartes'}${ALB.co?` · cromos i cartes pròpies de ${esc(CURT[ALB.co])}`:''}</p>`;
   $('#albCo').onchange=e=>{ALB.co=e.target.value;renderAlbum()};
   $('#album').innerHTML=items.length?items.map(x=>{const id=x.id;if(x.cro)return `<div class="fluid" data-cro="${x.cro}">${cardHTML(id,{cro:x.cro,r:'C',miss:!x.has})}</div>`;const o=S.col[id],n=o?Object.values(o).reduce((a,b)=>a+b,0):0,t=cromosOf(id).length,h=nc(id);return `<div class="fluid">${cardHTML(id,{mine:1,miss:!o,cnt:n,ncro:t?`${h}/${t} cromos`:''})}</div>`}).join(''):'<p class="mut" style="grid-column:1/-1;text-align:center;padding:30px 0">No hi ha cap carta amb aquests filtres.</p>';
   $('#albInfo').textContent=`Tens ${own} de ${all.length} cartes i ${ownc} de ${NCROMOS} cromos de colla (${own+ownc} de ${all.length+NCROMOS} en total). Toca una carta per veure-la en gran, les versions i els cromos.`;
@@ -1024,7 +1029,7 @@ function renderCredits(){const ks=Object.keys(FOTOS).sort((a,b)=>{const [ca,ia]=
   $('#vCredits').innerHTML=`<h2>Fotos dels cromos</h2><p class="mut">${ks.length} cromos tenen foto de Wikimedia Commons, amb llicència lliure. Toca una foto per veure-la en gran, amb l'autor, la llicència i l'enllaç a l'original. Els dibuixos són propis.</p><p><b>Revisió:</b> si una foto no val (castell incomplet, una altra colla, no es veu bé), toca «No val» a sota. Deixarà de sortir al teu joc. Quan acabis, toca «Copia la llista» i enganxa-la al xat perquè la traiem per a tothom.</p><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px"><button class="pri" id="cpBad">Copia la llista (<span id="nBad">${nb()}</span>)</button></div><textarea id="taBad" class="hide" style="width:100%;height:90px;font:13px monospace"></textarea><div class="grid" id="fotoGrid">${ks.map(k=>{const [co,id]=k.split('|');return `<div data-k="${k}"><div class="fluid">${cardHTML(id,{cro:co,r:'C'})}</div><button class="nv ${S.bad[k]?'on':''}" data-bad="${k}">${S.bad[k]?'Marcada: no val':'No val'}</button></div>`}).join('')}</div>`;
   foto.all=0;
   $('#vCredits').insertAdjacentHTML('beforeend',`<h3 style="margin-top:26px">Música</h3><p class="mut" style="font-size:13px">«Toc de castells», del disc «Les Festes de Santa Tecla -Tarragona-» (Fonoteca de Música Tradicional Catalana, sèrie 3: Festes tradicionals, vol. 2). Font: <a href="https://calaix.gencat.cat/handle/10687/53413" target="_blank" rel="noopener">Calaix, Generalitat de Catalunya</a>, consultat el 8-12-2026.</p>`);
-  $('#vCredits').insertAdjacentHTML('beforeend',`<h3 style="margin-top:26px">Fotos de places i altres cartes</h3><ul class="mut" style="font-size:13px;padding-left:18px">${Object.keys(PFOTOS).filter(k=>PFOTOS[k].u).map(k=>`<li><b>${esc(C[k].nom)}</b>. ${credit(PFOTOS[k])}</li>`).join('')}</ul>`);
+  $('#vCredits').insertAdjacentHTML('beforeend',`<h3 style="margin-top:26px">Fotos de places i altres cartes</h3><ul class="mut" style="font-size:13px;padding-left:18px">${Object.keys(PFOTOS).filter(k=>PFOTOS[k].u&&C[k]).map(k=>`<li><b>${esc(C[k].nom)}</b>. ${credit(PFOTOS[k])}</li>`).join('')}</ul>`);
   $('#fotoGrid').onclick=e=>{const bb=e.target.closest('[data-bad]');if(bb){const k=bb.dataset.bad;if(S.bad[k])delete S.bad[k];else S.bad[k]=1;save();bb.classList.toggle('on',!!S.bad[k]);bb.textContent=S.bad[k]?'Marcada: no val':'No val';$('#nBad').textContent=nb();return}
     const t=e.target.closest('[data-k]');if(t){const [co,id]=t.dataset.k.split('|');foto.all=1;cromoInfo(id,co,1);foto.all=0}};
   $('#cpBad').onclick=()=>{const txt='Fotos que no valen: '+(Object.keys(S.bad).filter(k=>FOTOS[k]).join(', ')||'cap');const ta=$('#taBad');ta.value=txt;ta.classList.remove('hide');ta.select();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Llista copiada: enganxa-la al xat')).catch(()=>toast('Copia el text del quadre i enganxa\'l al xat',2600))}}
@@ -1115,7 +1120,7 @@ function agMatch(a,c){if(!a)return false;if(a.ty)return c.ty.includes(a.ty);if(a
 function placaAgainst(i,x,pl=G.placa){const p=P(i);if(p.cid==='gracia'||isHome(pl,p.cid))return 0;return agMatch(pl.ag,C[x.id])?1:0}
 const placaMax=(p,pl=G.placa)=>pl.max&&p.cid!=='gracia'&&!isHome(pl,p.cid)?pl.max:99;
 /* efectes de les cartes noves */
-function condOk(cd,c){if(!cd)return true;if(cd.ty&&!c.ty.includes(cd.ty))return false;if(cd.fam&&c.fam!==cd.fam)return false;if(cd.lv&&c.lv<cd.lv)return false;if(cd.sp&&!c.sp.includes(cd.sp))return false;return true}
+function condOk(cd,c){if(!cd)return true;if(cd.ty&&!c.ty.includes(cd.ty))return false;if(cd.fam&&c.fam!==cd.fam)return false;if(cd.lv&&c.lv<cd.lv)return false;if(cd.sp&&!(c.sp0||c.sp).includes(cd.sp))return false;return true}
 const posMul=p=>p.cid==='spsp'?2:1;
 function posSum(i,x,key){const p=P(i),c=C[x.id];let n=0;for(const q of x.pos){const pe=C[q.id].pe;if(pe&&pe[key]&&condOk(pe.cond,c)&&(key!=='pts'||condOk(pe.ptsc,c)))n+=pe[key]}return n*posMul(p)}
 function weakOk(w,xc){if(!w)return true;if(w==='Pilar')return xc.ty.includes('Pilar')&&!xc.ty.includes('Folrat');if(w.startsWith('fam:'))return xc.fam===w.slice(4);return xc.ty.includes(w)}
@@ -1186,7 +1191,7 @@ function toPlaca(i,x){const p=P(i);G.lc=x.id;p.pl=x;x.placed=G.tick;if(ROND)flus
 function canPlaceBasic(p){return p.bench.length<5||!p.pl}
 function evoTargets(i,card){const p=P(i),t=C[card.id];if(t.k!=='castell'||t.basic)return[];
   return [p.pl,...p.bench].filter(x=>x&&canEvo(C[x.id],t)&&x.evo!==G.tick&&(p.cid==='xtgn'||x.placed!==G.tick))}
-function energyMax(p){return p.cid==='jovetgn'&&(ROND?(RULES.jt!==0||p.turns%ROND!==1):p.turns%2===0)?2:1}
+function energyMax(p){return (p.cid==='jovetgn'&&(ROND?(RULES.jt!==0||p.turns%ROND!==1):p.turns%2===0)?2:1)+(RULES.em||1)-1}
 function energyTargets(i,card){const p=P(i),e=C[card.id].e;if(p.energy>=energyMax(p))return[];
   return [p.pl,...p.bench].filter(x=>{if(!x)return false;const c=C[x.id];
     if(e==='pinya'||e==='gala')return pinyaOf(x)+(e==='gala'?2:1)<=placaMax(p);
@@ -1377,7 +1382,7 @@ async function beginTurn(){
   if(ROND&&i===0&&p.turns%ROND===1)G.snap=G.p.map(q=>total(q).raw);
   if(ROND)flushN(i);
   if(p.cid==='barcelona'&&ROND&&p.turns%ROND===1&&p.turns>1&&p.ld!==p.turns-1){draw(p,1);log(`${short(i)}: perseverants, roben 1 carta més després d'una ronda sense descarregar.`)}
-  draw(p,1);
+  draw(p,RULES.dr||1);
   if(p.cid==='sants'&&ROND&&p.turns%(ROND*3)===1&&p.turns>1){draw(p,1);log(`${short(i)}: metodologia, comencen la ronda robant 1 carta més.`)}
   if(p.cid==='sants'&&!p.hand.some(c=>C[c.id].k==='castell')){draw(p,1);log(`${short(i)}: metodologia, roben 1 carta més per trobar castell.`)}
   {const okc=c=>C[c.id].k==='castell'&&C[c.id].basic&&(C[c.id].ty.includes('Pilar')?p.pi>0:p.ci>0);
@@ -1488,8 +1493,8 @@ function finish(){G.over=true;G.dur=Date.now()-(G.t0||Date.now());const tots=G.p
 function tutSteps(){const k=colla(S.colla)||COLLES[0],cw=96;const cc=id=>cardHTML(id,{w:cw,r:'C',col:k.color});
  return [
  {t:'Benvingut a la plaça!',h:`<div class="tv">${cc('Pde6')}${cc('3de8')}${cc('4de9f')}</div><p>Fas una <b>actuació</b> amb una altra colla. No us ataqueu: cada colla intenta fer els millors castells i guanya qui suma més punts.</p><p>Tens <b>5 intents de castell i 1 de pilar</b>. Al final compten els teus <b>3 millors castells més el pilar</b>. Si repeteixes un castell, només compta un cop.</p>`},
- {t:'La carta de castell',h:`<div class="tv">${cardHTML('3de9f',{w:150,r:'C',col:k.color})}</div><ul><li><b>N10</b>: el nivell (el subgrup de la taula del concurs).</li><li>Els <b>punts</b> de sota: descarregat / carregat (100 / 60).</li><li>Les <b>boletes</b>: quantes cartes de pinya necessita.</li><li>La <b>F</b> vol dir que també necessita Folre (M = manilles, P = puntals).</li></ul>`},
- {t:'La pinya',h:`<div class="tv">${cc('pinya')}${cc('folre')}</div><p>A cada torn pots unir <b>1 sola carta de pinya</b> (o folre, manilles o puntals) a un castell teu, a plaça o assajat.</p><p>Toca la carta a la mà i tria a quin castell la uneixes.</p>`},
+ {t:'La carta de castell',h:`<div class="tv">${cardHTML('3de9f',{w:150,r:'C',col:k.color})}</div><ul><li><b>N10</b>: el nivell (el subgrup de la taula del concurs).</li><li>Els <b>punts</b> de sota: descarregat / carregat (100 / 60).</li><li>Les <b>boletes</b>: quantes cartes de pinya necessita.</li><li>Els castells amb folre i manilles són més alts i demanen <b>més pinyes</b>.</li></ul>`},
+ {t:'La pinya',h:`<div class="tv">${cc('pinya')}</div><p>A cada torn pots unir <b>1 sola carta de pinya</b> a un castell teu, a plaça o assajat.</p><p>Toca la carta a la mà i tria a quin castell la uneixes.</p>`},
  {t:'Pujar de pis',h:`<div class="tv">${cc('3de8')}<span class="ar">→</span>${cc('3de9f')}<span class="ar">→</span>${cc('3de10fm')}</div><p>Si tens a la mà el castell següent de la mateixa família, pots <b>pujar de pis</b> un castell que ja era en joc el torn anterior.</p><p>La pinya que ja tenia <b>s'hi queda</b>, i el castell val més punts.</p>`},
  {t:'Rondes de 4 torns',h:`<p>L'actuació té <b>6 rondes</b>: 5 de castells i 1 de pilar, en l'ordre que vulguis. Cada ronda són <b>4 torns</b> per a cada colla.</p><p>Els tres primers torns serveixen per preparar-te. Al <b>quart torn</b> tires el castell que tinguis a punt, i la colla rival fa el mateix.</p><p>Si al quart torn no tens res a punt, la ronda queda en blanc.</p><p>Un castell <b>descarregat</b> es queda als assajats: a les rondes següents el pots <b>pujar de pis</b> i anar a més.</p>`},
  {t:'Descarregar o carregar',h:`<p>Al quart torn de la ronda, si el castell a plaça té tota la pinya que demana, toca <b>Descarregar</b>: sumes els punts de descarregat.</p><p>Si només li falta <b>1 pinya</b>, el pots <b>Carregar</b>: sumes menys punts, però no perds l'intent.</p><p>Si toques el castell, el pots <b>desmuntar</b>: gasta l'intent sense puntuar i perds la meitat de la pinya.</p><p>Després tries un castell assajat i el portes a plaça. <b>La pinya marxa amb el castell</b>: per al següent n'hi hauràs de tornar a posar.</p>`},
@@ -1531,7 +1536,7 @@ function hintHTML(){G.hint=null;if(S.hints===false||G.turn!==0)return '';const h
 /* ---------- NORMES ---------- */
 function renderNormes(){$('#vNormes').innerHTML=`<h2>Com es juga</h2>
 <p>A cada actuació comparteixes plaça amb una altra colla. Cada colla té <b>5 intents de castell i 1 de pilar</b>. Al final compten els <b>3 millors castells diferents més el pilar</b>: si en repeteixes un, només compta el millor.</p><p>L'actuació es juga per <b>rondes de 4 torns</b>: tres torns per preparar-te i, al quart, tires el castell que tinguis a punt (un per ronda). Les dues colles van sempre a la mateixa ronda.</p>
-<h3>El teu torn</h3><ul><li>Robes 1 carta de la pila (la veuràs arribar a la mà, marcada en daurat). Si no tens cap castell per assajar, la colla en busca un de bàsic a la pila.</li><li>Poses castells bàsics a plaça o als assajats (fins a 5).</li><li>Uneixes <b>1 carta de pinya</b> (o folre, manilles, puntals) a un castell.</li><li>Puges de pis un castell que ja era en joc abans d'aquest torn. La pinya s'hi queda.</li><li>Uneixes posicions i jugues 1 cap de colla, el material i les cartes de colla que vulguis, i 1 carta de plaça.</li><li>Si el castell a plaça té tota la pinya, el pots <b>descarregar</b>. Si li falta 1 pinya, el pots <b>carregar</b>. Cada intent gasta un dels teus intents.</li></ul>
+<h3>El teu torn</h3><ul><li>Robes 1 carta de la pila (la veuràs arribar a la mà, marcada en daurat). Si no tens cap castell per assajar, la colla en busca un de bàsic a la pila.</li><li>Poses castells bàsics a plaça o als assajats (fins a 5).</li><li>Uneixes <b>1 carta de pinya</b> a un castell.</li><li>Puges de pis un castell que ja era en joc abans d'aquest torn. La pinya s'hi queda.</li><li>Uneixes posicions i jugues 1 cap de colla, el material i les cartes de colla que vulguis, i 1 carta de plaça.</li><li>Si el castell a plaça té tota la pinya, el pots <b>descarregar</b>. Si li falta 1 pinya, el pots <b>carregar</b>. Cada intent gasta un dels teus intents.</li></ul>
 <h3>Punts</h3><p>Cada castell val segons el seu nivell (subgrup de la taula del concurs): descarregat = nivell × 10, carregat = nivell × 6.</p>
 <h3>Nervis i risc</h3><ul><li>Quan descarregues, la colla rival rep 1 nervi a la ronda següent: el seu castell a plaça necessita 1 pinya més.</li><li>Els castells de 9 i 10 (grups 5, 6 i 7) tiren una moneda per descarregar. Creu: només es carrega. Creu amb algun nervi: llenya (0 punts).</li><li>Desmuntar gasta l'intent, no puntua i perd la meitat de la pinya.</li><li>Quan descarregues o carregues un castell, <b>la pinya se'n va amb ell</b> al vestidor. El castell següent comença sense pinya.</li></ul>
 <h3>Altres normes d'aquest prototip</h3><ul><li>L'actuació dura ${MAXT} torns per colla: 6 rondes de 4 torns.</li><li>El <b>repte d'avui</b> és una actuació igual per a tothom (mateixa plaça, mateix rival i mateix ordre de cartes). Si la guanyes, +1 sobre extra, i si ho fas cada dia sumes ratxa.</li><li>Abans de sortir a plaça tries si hi actuen <b>2, 3 o 4 colles</b>. A les diades, la pressió de descarregar va a la colla que va al davant, </li><li>La <b>primera victòria de cada dia</b> dona un sobre (2 si és una diada). Les altres victòries del dia no en donen.</li><li>Quan <b>descarregues</b> un castell, la carta torna als assajats sense pinya (marcada «Fet»). No el pots repetir, però el pots <b>pujar de pis</b> a les rondes següents: 3de8, després 3de9f, després 3de10fm.</li><li>Cada família comença al seu castell bàsic (3de8, 4de8, 2de7, 5de7, 7de8, 9de7, Pde6). Els castells més petits són només de col·lecció i no entren a les baralles.</li><li>A l'últim torn de la ronda pots canviar el castell de plaça per un d'assajat que ja estigui a punt.</li><li>Si el castell a plaça ja no es pot intentar (per exemple, ja has fet el pilar), el pots retirar.</li><li>Les rareses i els <b>cromos de colla</b> només canvien el dibuix. Cada castell té un cromo de cada colla que l'ha fet de veritat.</li><li>Algunes places són <b>a casa</b> per a alguna colla: suma +5 per castell descarregat i no pateix les normes en contra.</li></ul>
