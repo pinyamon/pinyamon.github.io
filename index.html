@@ -50,6 +50,10 @@ button.hbtn{border:0;background:none;padding:0;min-width:44px;min-height:44px;di
 .stp{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 2px}.stp button{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font:400 28px/1 "Russo One",sans-serif}
 .stp div{min-width:150px;text-align:center}.stp b{display:block;font:400 40px/1 "Russo One",sans-serif}.stp span{font-size:13px;color:var(--mut)}
 .ndk{max-height:62dvh;overflow:auto;padding-right:2px}.ndk .fl{margin:10px 0 0;font-weight:700;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}.ndk .seg{margin:6px 0}
+.fch{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px -16px 0;padding-left:16px;padding-right:16px;scrollbar-width:none}.fch::-webkit-scrollbar{display:none}
+.fch button{flex:none;min-height:40px;padding:0 14px;font-size:14px;border-width:1.5px;white-space:nowrap}.fch button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.frow select{min-height:40px;border-radius:999px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);font:700 14px "Chakra Petch",sans-serif;padding:0 14px;max-width:100%}
+.frow .fch{margin:0;padding:0;flex:1;min-width:0}.fcnt{font-size:13px;margin:8px 0 10px}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 .wrap{max-width:620px;margin:0 auto;padding:28px 22px 60px}
@@ -413,6 +417,7 @@ body.ingame .top h1{font-size:30px}body.ingame .top small{display:none}body.inga
 <section id="vAlbum" class="wrap hide">
   <h2>L'àlbum</h2>
   <p class="mut" id="albInfo"></p>
+  <div id="albF"></div>
   <div id="album" class="grid"></div>
 </section>
 
@@ -962,15 +967,24 @@ function ritual(p){
 }
 
 /* ---------- ÀLBUM ---------- */
+let ALB={k:'',co:'',own:''};
 function renderAlbum(){
-  const ids=Object.keys(C).sort((a,b)=>(C[a].k==='castell')-(C[b].k==='castell')||0);
   const cs=Object.values(C).filter(c=>c.k==='castell').sort((a,b)=>a.lv-b.lv).map(c=>c.id),ot=Object.keys(C).filter(i=>C[i].k!=='castell');
-  const all=[...cs,...ot];let own=0;
-  const nc=id=>cromosOf(id).filter(k=>S.col[colKey(id,k)]).length;let ownc=0;
-  $('#album').innerHTML=all.map(id=>{const o=S.col[id];if(o)own++;const n=o?Object.values(o).reduce((a,b)=>a+b,0):0;const t=cromosOf(id).length,h=nc(id);ownc+=h;return `<div class="fluid">${cardHTML(id,{mine:1,miss:!o,cnt:n,ncro:t?`${h}/${t} cromos`:''})}</div>`}).join('');
-  $('#albInfo').textContent=`Tens ${own} de ${all.length} cartes i ${ownc} de ${NCROMOS} cromos de colla (${own+ownc} de ${all.length+NCROMOS} en total). Cada castell té cromos de les colles que l'han fet de veritat. Toca una carta per veure-la en gran, les versions i els cromos.`;
+  const all=[...cs,...ot];let own=0,ownc=0;
+  const nc=id=>cromosOf(id).filter(k=>S.col[colKey(id,k)]).length;
+  for(const id of all){if(S.col[id])own++;ownc+=nc(id)}
+  /* llista segons els filtres: amb una colla triada es veuen els seus cromos i les seves cartes pròpies */
+  let items=ALB.co?[...(CROMOS[ALB.co]||[]).filter(id=>C[id]).sort((a,b)=>C[a].lv-C[b].lv).map(id=>({id,cro:ALB.co,has:!!S.col[colKey(id,ALB.co)]})),...ot.filter(id=>C[id].co===ALB.co).map(id=>({id,has:!!S.col[id]}))]:all.map(id=>({id,has:!!S.col[id]}));
+  if(ALB.k)items=items.filter(x=>C[x.id].k===ALB.k);
+  if(ALB.own)items=items.filter(x=>ALB.own==='si'?x.has:!x.has);
+  const ks=Object.keys(KN).filter(k=>all.some(id=>C[id].k===k));
+  $('#albF').innerHTML=`<div class="fch">${[['','Totes'],...ks.map(k=>[k,KN[k]==='Pinya'?'Pinya i folre':KN[k]])].map(([k,n])=>`<button data-ak="${k}" class="${ALB.k===k?'on':''}">${n}</button>`).join('')}</div><div class="frow"><select id="albCo" aria-label="Filtra per colla"><option value="">Totes les colles</option>${[...COLLES].sort((a,b)=>CURT[a.id].localeCompare(CURT[b.id],'ca')).map(c=>`<option value="${c.id}" ${ALB.co===c.id?'selected':''}>${esc(CURT[c.id])}</option>`).join('')}</select><div class="fch sm">${[['','Totes'],['si','Les que tinc'],['no','Em falten']].map(([k,n])=>`<button data-ao="${k}" class="${ALB.own===k?'on':''}">${n}</button>`).join('')}</div></div><p class="mut fcnt">${items.length} ${items.length===1?'carta':'cartes'}${ALB.co?` · cromos i cartes pròpies de ${esc(CURT[ALB.co])}`:''}</p>`;
+  $('#albCo').onchange=e=>{ALB.co=e.target.value;renderAlbum()};
+  $('#album').innerHTML=items.length?items.map(x=>{const id=x.id;if(x.cro)return `<div class="fluid" data-cro="${x.cro}">${cardHTML(id,{cro:x.cro,r:'C',miss:!x.has})}</div>`;const o=S.col[id],n=o?Object.values(o).reduce((a,b)=>a+b,0):0,t=cromosOf(id).length,h=nc(id);return `<div class="fluid">${cardHTML(id,{mine:1,miss:!o,cnt:n,ncro:t?`${h}/${t} cromos`:''})}</div>`}).join(''):'<p class="mut" style="grid-column:1/-1;text-align:center;padding:30px 0">No hi ha cap carta amb aquests filtres.</p>';
+  $('#albInfo').textContent=`Tens ${own} de ${all.length} cartes i ${ownc} de ${NCROMOS} cromos de colla (${own+ownc} de ${all.length+NCROMOS} en total). Toca una carta per veure-la en gran, les versions i els cromos.`;
 }
-$('#album').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)cardInfo(c.dataset.id)});
+$('#albF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('ak' in b.dataset)ALB.k=b.dataset.ak;if('ao' in b.dataset)ALB.own=b.dataset.ao;const sc=$('#albF .fch').scrollLeft;renderAlbum();$('#albF .fch').scrollLeft=sc});
+$('#album').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const cr=e.target.closest('[data-cro]');if(cr)return cromoInfo(c.dataset.id,cr.dataset.cro,true);cardInfo(c.dataset.id)});
 function cardInfo(id){
   const c=C[id],o=S.col[id]||{};
   const vers=Object.keys(RN).filter(r=>o[r]).map(r=>`${RN[r]} ×${o[r]}`).join(' · ')||'Encara no la tens (però la Comuna la pots fer servir a la baralla).';
