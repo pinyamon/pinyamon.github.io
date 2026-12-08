@@ -67,7 +67,8 @@ button.hbtn{border:0;background:none;padding:0;min-width:44px;min-height:44px;di
 .me-info .lb{font-size:10.5px;font-weight:700;color:var(--ink);opacity:.75;text-transform:uppercase;letter-spacing:.3px;margin-bottom:-3px}
 .qs{padding-left:22px;margin:8px 0;display:grid;gap:10px;font-size:16px;line-height:1.35}.qs li::marker{font-family:"Russo One",sans-serif;color:var(--c)}
 @media(prefers-reduced-motion:reduce){.glow,.hint .hi{animation:none!important}}
-body.ingame .toast{top:150px}
+body.ingame .toast{top:auto;bottom:calc(150px + 13dvh)}
+.benchz .inplay{position:relative}.bpy{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);background:var(--faixa);color:#fff;border-radius:99px;font-size:9px;font-weight:700;padding:1px 6px;white-space:nowrap;z-index:3}
 #joc .hand{padding-top:12px}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
@@ -1397,7 +1398,7 @@ function santsPeek(p){return new Promise(res=>{const top=p.deck.slice(0,3),ord=[
   sheet('','ctr');draw_()})}
 function attHTML(i,x){const col=colla(P(i).cid).color;return `<div class="att">${x.att.map(a=>`<span class="${C[a.id].e==='pinya'||C[a.id].e==='gala'?'p':''}" style="--cc:${col}">${C[a.id].e==='gala'?'Gala':C[a.id].e==='pinya'?'Pinya':C[a.id].nom}</span>`).join('')}${x.pos.map(a=>`<span style="background:#6d6875">${C[a.id].nom}</span>`).join('')}</div>`}
 function ipHTML(i,x,w){const p=P(i),n=x.att.length+x.pos.length;
-  return `<div class="inplay">${x.fet?'<span class="nerv" style="background:#2e8b57;left:4px;right:auto">Fet ✓</span>':''}${x.nerv?`<span class="nerv">${effNerv(i,x)} nervi${effNerv(i,x)===1?'':'s'}</span>`:''}${cardHTML(x.id,{mine:i===0,w,uid:'p'+x.u,col:colla(p.cid).color,r:i===0?best(x.id):'C'})}${w&&w<90&&n?`<span class="cnt" style="bottom:4px;right:4px;font-size:10px">${pinyaOf(x)}P</span>`:''}</div>`}
+  return `<div class="inplay">${x.fet?'<span class="nerv" style="background:#2e8b57;left:4px;right:auto">Fet ✓</span>':''}${x.nerv?`<span class="nerv">${effNerv(i,x)} nervi${effNerv(i,x)===1?'':'s'}</span>`:''}${cardHTML(x.id,{mine:i===0,w,uid:'p'+x.u,col:colla(p.cid).color,r:i===0?best(x.id):'C'})}${w&&w<90&&pinyaOf(x)?`<span class="bpy">${pinyaOf(x)} ${pinyaOf(x)===1?'pinya':'pinyes'}</span>`:''}</div>`}
 const intsHTML=p=>`<div class="ints">${Array.from({length:5},(_,j)=>`<i class="${j<p.ci?'on':''}"></i>`).join('')}<i class="p ${p.pi?'on':''}"></i>&nbsp;${p.ci} castell${p.ci===1?'':'s'} + ${p.pi} pilar</div>`;
 const scsHTML=p=>p.sc.length?`<div class="scs">${p.sc.map(s=>`<span class="${s.pts?'':'x'}"><b>${s.id}</b> ${s.r==='llenya'?'llenya':s.r==='desmuntat'?'desmuntat':s.pts+' punts'}</span>`).join('')}</div>`:'';
 function pinyaIcons(i,x){const s=status(i,x),c=C[x.id],h=Math.min(s.h,s.n),ex=Math.max(0,s.h-s.n);
@@ -1420,7 +1421,7 @@ function renderGame(){if(!G||G.fast)return;const me=P(0),rv=P(1),myTurn=G.turn==
   ${hintHTML()}`;
   const b=$('#bInt');b.classList.toggle('hide',!(myTurn&&s&&s.can));b.textContent=s&&s.can==='carr'?'Carregar':'Descarregar';b.disabled=false;
   $('#bFi').disabled=!myTurn;$('#bFi').textContent=myTurn?'Acabar torn':'Juga el rival…';
-  const h=G.hint;if(h&&h.u){const el=h.u[0]==='#'?$(h.u):$(`#joc [data-uid="${h.u}"]`);if(el)el.classList.add('glow')}
+  document.querySelectorAll('#bar .glow').forEach(e=>e.classList.remove('glow'));const h=G.hint;if(h&&h.u){const el=h.u[0]==='#'?$(h.u):$(`#joc [data-uid="${h.u}"]`);if(el)el.classList.add('glow')}
 }
 function rivalSheet(ri=1){const rv=P(ri),kr=colla(rv.cid),tr=total(rv);
   sheet(`<h3 style="color:${kr.color}">${esc(kr.nom)}</h3><p><b>${tr.t} punts</b>${tr.full?'':'. De moment li compten la meitat, perquè encara no ha fet 3 castells i 1 pilar.'}</p>${rv.sc.length?'<p class="mut" style="margin-bottom:4px;font-size:13px">Els seus intents fins ara:</p>':''}${scsHTML(rv)}<p style="margin-top:10px">Li queden ${rv.ci} intents de castell i ${rv.pi} de pilar.<br>Té ${rv.hand.length} cartes a la mà, ${rv.deck.length} a la pila i ${rv.bench.length} castells assajats.</p>${rv.pl?`<p style="margin-top:10px">Castell a plaça: <b>${rv.pl.id}</b> · ${esc(statusText(ri,rv.pl))}</p>`:''}<p class="mut" style="font-size:13px;margin-top:10px"><b>Habilitat:</b> ${kr.hab}</p><div class="acts"><button id="xC">Tancar</button></div>`);$('#xC').onclick=closeSheet}
